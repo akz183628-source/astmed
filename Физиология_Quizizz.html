@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Физиология Тест — Quizizz</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
+  :root {
+    --bg: #1a1a2e;
+    --card: #16213e;
+    --accent: #e94560;
+    --green: #0f9b58;
+    --red: #e94560;
+    --yellow: #f5a623;
+    --blue: #4fc3f7;
+    --text: #ffffff;
+    --muted: #8892a4;
+    --border: rgba(255,255,255,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+  }
+
+  /* START SCREEN */
+  #start-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 80vh;
+    text-align: center;
+    max-width: 600px;
+    width: 100%;
+  }
+
+  .logo {
+    font-size: 64px;
+    margin-bottom: 16px;
+    animation: bounce 2s infinite;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  #start-screen h1 {
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  #start-screen p {
+    color: var(--muted);
+    font-size: 16px;
+    margin-bottom: 32px;
+  }
+
+  .mode-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    width: 100%;
+    margin-bottom: 24px;
+  }
+
+  .mode-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .mode-card:hover, .mode-card.active {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(233,69,96,0.3);
+  }
+
+  .mode-card .icon { font-size: 32px; margin-bottom: 8px; }
+  .mode-card h3 { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+  .mode-card p { font-size: 12px; color: var(--muted); }
+
+  .count-selector {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .count-selector label { color: var(--muted); font-size: 14px; }
+  .count-selector select {
+    background: var(--card);
+    color: var(--text);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .btn-start {
+    background: linear-gradient(135deg, #e94560, #c62a47);
+    color: white;
+    border: none;
+    border-radius: 16px;
+    padding: 16px 48px;
+    font-size: 20px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 20px rgba(233,69,96,0.4);
+  }
+
+  .btn-start:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(233,69,96,0.5);
+  }
+
+  /* QUIZ SCREEN */
+  #quiz-screen { display: none; width: 100%; max-width: 700px; }
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .progress-wrap {
+    flex: 1;
+    margin: 0 16px;
+  }
+
+  .progress-bar {
+    height: 8px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #e94560, #f5a623);
+    border-radius: 4px;
+    transition: width 0.4s ease;
+  }
+
+  .q-counter {
+    font-size: 14px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 4px;
+  }
+
+  .score-badge {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 16px;
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--yellow);
+    min-width: 80px;
+    text-align: center;
+  }
+
+  .timer-badge {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 16px;
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--blue);
+    min-width: 60px;
+    text-align: center;
+  }
+
+  .timer-badge.urgent { color: var(--red); animation: pulse 0.5s infinite; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  .question-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 24px;
+    padding: 28px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .question-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #e94560, #f5a623, #4fc3f7);
+  }
+
+  .q-num {
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .q-text {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--text);
+  }
+
+  .answers-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 500px) {
+    .answers-grid { grid-template-columns: 1fr; }
+    .mode-cards { grid-template-columns: 1fr; }
+  }
+
+  .answer-btn {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .answer-btn:hover:not(:disabled) {
+    border-color: rgba(233,69,96,0.5);
+    transform: translateY(-1px);
+    background: rgba(233,69,96,0.1);
+  }
+
+  .answer-letter {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .answer-btn.correct {
+    border-color: var(--green);
+    background: rgba(15,155,88,0.2);
+    animation: correctBounce 0.4s ease;
+  }
+
+  .answer-btn.correct .answer-letter {
+    background: var(--green);
+  }
+
+  .answer-btn.wrong {
+    border-color: var(--red);
+    background: rgba(233,69,96,0.2);
+    animation: shake 0.4s ease;
+  }
+
+  .answer-btn.wrong .answer-letter {
+    background: var(--red);
+  }
+
+  .answer-btn.reveal-correct {
+    border-color: var(--green);
+    background: rgba(15,155,88,0.15);
+  }
+
+  .answer-btn.reveal-correct .answer-letter {
+    background: var(--green);
+  }
+
+  @keyframes correctBounce {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  .feedback-bar {
+    height: 64px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 16px;
+    transition: all 0.3s;
+    opacity: 0;
+  }
+
+  .feedback-bar.show { opacity: 1; }
+  .feedback-bar.correct-fb { background: rgba(15,155,88,0.3); color: #4caf82; }
+  .feedback-bar.wrong-fb { background: rgba(233,69,96,0.3); color: #ff7a8a; }
+
+  .btn-next {
+    width: 100%;
+    background: linear-gradient(135deg, #e94560, #c62a47);
+    color: white;
+    border: none;
+    border-radius: 16px;
+    padding: 16px;
+    font-size: 18px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: none;
+  }
+
+  .btn-next.show { display: block; }
+  .btn-next:hover { transform: translateY(-2px); opacity: 0.9; }
+
+  /* RESULTS */
+  #result-screen {
+    display: none;
+    width: 100%;
+    max-width: 700px;
+    text-align: center;
+  }
+
+  .result-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 24px;
+    padding: 40px 28px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .result-emoji { font-size: 72px; margin-bottom: 16px; }
+  .result-title { font-size: 32px; font-weight: 900; margin-bottom: 8px; }
+  .result-score { font-size: 64px; font-weight: 900; color: var(--yellow); }
+  .result-subtitle { color: var(--muted); font-size: 16px; margin-top: 8px; }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin: 24px 0;
+  }
+
+  .stat-card {
+    background: rgba(255,255,255,0.05);
+    border-radius: 12px;
+    padding: 16px 8px;
+  }
+
+  .stat-val { font-size: 28px; font-weight: 900; }
+  .stat-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .stat-card.correct-stat .stat-val { color: var(--green); }
+  .stat-card.wrong-stat .stat-val { color: var(--red); }
+  .stat-card.time-stat .stat-val { color: var(--blue); }
+
+  .btn-restart {
+    background: linear-gradient(135deg, #e94560, #c62a47);
+    color: white;
+    border: none;
+    border-radius: 16px;
+    padding: 16px 40px;
+    font-size: 18px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin: 8px;
+    box-shadow: 0 4px 20px rgba(233,69,96,0.4);
+  }
+
+  .btn-restart:hover { transform: translateY(-2px); }
+
+  /* MISTAKES REVIEW */
+  .mistakes-section {
+    margin-top: 24px;
+    text-align: left;
+  }
+
+  .mistakes-section h3 {
+    font-size: 20px;
+    font-weight: 900;
+    margin-bottom: 16px;
+    color: var(--red);
+  }
+
+  .mistake-item {
+    background: var(--card);
+    border: 2px solid rgba(233,69,96,0.3);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  .mistake-q { font-size: 14px; font-weight: 700; margin-bottom: 8px; color: var(--muted); }
+  .mistake-text { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+  .mistake-your { color: var(--red); font-size: 14px; }
+  .mistake-correct { color: var(--green); font-size: 14px; font-weight: 700; }
+
+  /* MODE: flashcard */
+  .flashcard-wrap { perspective: 1000px; margin-bottom: 20px; cursor: pointer; }
+  .flashcard {
+    width: 100%;
+    height: 220px;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.6s;
+  }
+  .flashcard.flipped { transform: rotateY(180deg); }
+  .flashcard-front, .flashcard-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .flashcard-front {
+    background: var(--card);
+    border: 2px solid var(--border);
+  }
+  .flashcard-back {
+    background: linear-gradient(135deg, rgba(15,155,88,0.3), rgba(15,155,88,0.1));
+    border: 2px solid var(--green);
+    transform: rotateY(180deg);
+    color: #4caf82;
+    font-size: 17px;
+    line-height: 1.5;
+  }
+  .flip-hint { color: var(--muted); font-size: 13px; text-align: center; margin-bottom: 16px; }
+
+  .fc-nav { display: flex; gap: 12px; }
+  .fc-nav button {
+    flex: 1;
+    padding: 14px;
+    border-radius: 14px;
+    border: 2px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .fc-nav button:hover { border-color: var(--accent); }
+  .fc-nav button.known { border-color: var(--green); color: var(--green); }
+  .fc-nav button.unknown { border-color: var(--red); color: var(--red); }
+</style>
+</head>
+<body>
+
+<!-- START SCREEN -->
+<div id="start-screen">
+  <div class="logo">🧠</div>
+  <h1>Физиология Тест</h1>
+  <p>Дамушы және қартаюшы организм физиологиясы · 200 сұрақ</p>
+
+  <div class="mode-cards">
+    <div class="mode-card active" onclick="selectMode('quiz')" id="mode-quiz">
+      <div class="icon">⚡</div>
+      <h3>Тест режимі</h3>
+      <p>Таймермен жауап бер</p>
+    </div>
+    <div class="mode-card" onclick="selectMode('practice')" id="mode-practice">
+      <div class="icon">📚</div>
+      <h3>Жаттығу режимі</h3>
+      <p>Таймерсіз, толық түсіндірме</p>
+    </div>
+    <div class="mode-card" onclick="selectMode('flashcard')" id="mode-flashcard">
+      <div class="icon">🃏</div>
+      <h3>Флэшкарта</h3>
+      <p>Аудар — жауапты көр</p>
+    </div>
+    <div class="mode-card" onclick="selectMode('mistakes')" id="mode-mistakes">
+      <div class="icon">🔁</div>
+      <h3>Қателерді қайтала</h3>
+      <p>Бұрынғы қателер</p>
+    </div>
+  </div>
+
+  <div class="count-selector">
+    <label>Сұрақ саны:</label>
+    <select id="q-count">
+      <option value="10">10 сұрақ</option>
+      <option value="20">20 сұрақ</option>
+      <option value="50">50 сұрақ</option>
+      <option value="100">100 сұрақ</option>
+      <option value="200" selected>Барлығы (200)</option>
+    </select>
+  </div>
+
+  <button class="btn-start" onclick="startQuiz()">БАСТАУ →</button>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div id="quiz-screen">
+  <div class="top-bar">
+    <div class="timer-badge" id="timer-display">⏱ 20</div>
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="q-counter" id="q-counter">1 / 10</div>
+    </div>
+    <div class="score-badge">⭐ <span id="score-display">0</span></div>
+  </div>
+
+  <div class="question-card" id="question-card">
+    <div class="q-num" id="q-num-label">СҰРАҚ 1</div>
+    <div class="q-text" id="q-text">...</div>
+  </div>
+
+  <!-- Flashcard mode -->
+  <div id="flashcard-area" style="display:none">
+    <div class="flip-hint">👆 Басып аудар — жауапты көр</div>
+    <div class="flashcard-wrap" onclick="flipCard()">
+      <div class="flashcard" id="flashcard">
+        <div class="flashcard-front" id="fc-front">...</div>
+        <div class="flashcard-back" id="fc-back">...</div>
+      </div>
+    </div>
+    <div class="fc-nav">
+      <button class="unknown" onclick="fcNav('unknown')">❌ Білмедім</button>
+      <button class="known" onclick="fcNav('known')">✅ Білдім</button>
+    </div>
+  </div>
+
+  <!-- Quiz/Practice answers -->
+  <div id="answers-area">
+    <div class="answers-grid" id="answers-grid"></div>
+    <div class="feedback-bar" id="feedback-bar"></div>
+    <button class="btn-next" id="btn-next" onclick="nextQuestion()">Келесі →</button>
+  </div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="result-screen">
+  <div class="result-card">
+    <div class="result-emoji" id="result-emoji">🎉</div>
+    <div class="result-title" id="result-title">Керемет!</div>
+    <div class="result-score" id="result-score">85%</div>
+    <div class="result-subtitle" id="result-subtitle">Нәтиже</div>
+
+    <div class="stats-grid">
+      <div class="stat-card correct-stat">
+        <div class="stat-val" id="stat-correct">0</div>
+        <div class="stat-label">✅ Дұрыс</div>
+      </div>
+      <div class="stat-card wrong-stat">
+        <div class="stat-val" id="stat-wrong">0</div>
+        <div class="stat-label">❌ Қате</div>
+      </div>
+      <div class="stat-card time-stat">
+        <div class="stat-val" id="stat-time">0с</div>
+        <div class="stat-label">⏱ Уақыт</div>
+      </div>
+    </div>
+
+    <button class="btn-restart" onclick="restartQuiz()">🔄 Қайтадан</button>
+    <button class="btn-restart" style="background:linear-gradient(135deg,#1a6b3c,#0f4b2a)" onclick="reviewMistakes()">📋 Қателер</button>
+    <button class="btn-restart" style="background:linear-gradient(135deg,#2c5f8a,#1a3d5c)" onclick="goHome()">🏠 Басты бет</button>
+  </div>
+
+  <div class="mistakes-section" id="mistakes-section" style="display:none">
+    <h3>❌ Қателер талдауы</h3>
+    <div id="mistakes-list"></div>
+  </div>
+</div>
+
+<script>
+const ALL_QUESTIONS = [{"num":1,"question":"Жиырылу кезіндегі диафрагма пішіні:","answers":{"A":"иілген","B":"күмбез тәрізді","C":"ұзартылған","D":"тегіс","E":"доға тәрізді"},"correct":"D"},{"num":2,"question":"Евстахиев түтігі ашылады:","answers":{"A":"жұтқыншақ","B":"мұрын қуысы","C":"мұрын-жұтқыншақ","D":"көмей","E":"өңеш"},"correct":"A"},{"num":3,"question":"Тыныс алу кезінде қысым қай жерде бірінші өзгере бастайды:","answers":{"A":"трахеяда","B":"плевра қуысында","C":"мұрын қуысында","D":"бронхта","E":"альвеолаларда"},"correct":"A"},{"num":4,"question":"Әйелдерде тыныс алудың қай түрі басым:","answers":{"A":"аралас","B":"кеуде","C":"өкпе","D":"диафрагмалық","E":"қабырға"},"correct":"A"},{"num":5,"question":"Тыныс алудың жыныстық дифференциациясы қай жаста аяқталады:","answers":{"A":"5-6 жас","B":"11-12 жас","C":"1-2 жыл","D":"20-25 жас","E":"18-25 жас"},"correct":"A"},{"num":6,"question":"Тыныштықта бір минуттық тыныс алу жиілігі қандай:","answers":{"A":"16–18","B":"40–50","C":"20–25","D":"25–30","E":"60-70"},"correct":"A"},{"num":7,"question":"Плевра саңылауы:","answers":{"A":"өкпе мен кеуде қуысының қабырғалары арасындағы алшақтық","B":"висцеральды және париетальды плевра арасындағы алшақтық","C":"өкпе мен висцеральды плевра арасындағы алшақтық","D":"өкпе мен париетальды плевра арасындағы алшақтық","E":"кеуде қуысының қабырғалары мен париетальды плевра арасындағы алшақтық"},"correct":"A"},{"num":8,"question":"Дем шығарудың резервтік көлемі қаншаға тең:","answers":{"A":"3500 см3","B":"500 см3","C":"2000 см3","D":"1500 см3","E":"800 см3"},"correct":"A"},{"num":9,"question":"Өкпенің тіршілік сыйымдылығы (ӨТС) мыналарды қамтиды:","answers":{"A":"қосымша және резервтік тыныс алу көлемі","B":"қалдық және тыныс алу көлемі","C":"тыныс алу көлемі, дем алу мен дем шығарудың резервтік көлемі","D":"резервтік дем шығару көлемі және қалдық көлемі","E":"альвеолярлы ауа және \"зиянды\" кеңістіктің ауасы"},"correct":"A"},{"num":10,"question":"Пневмоторакс-бұл:","answers":{"A":"тыныс алу қозғалыстарын тіркеу әдісі","B":"альвеолаларды сумен толтыру","C":"плевра қуысын сұйықтықпен толтыру","D":"тыныс алу кезінде кеуде қуысының қозғалысын тіркеу әдісі","E":"плевра аралық саңылауға ауаның енуі"},"correct":"E"},{"num":11,"question":"Қандай рецепторлар қанның газ құрамындағы өзгерістерді бақылайды:","answers":{"A":"осморецепторлар","B":"механорецепторлар","C":"барорецепторлар","D":"хеморецепторлар","E":"волуморецепторлар"},"correct":"D"},{"num":12,"question":"Көрсетілген көлемдердің қайсысы \"өкпенің тіршілік сыйымдылығы\"ұғымына кірмейді:","answers":{"A":"тыныс алу көлемі","B":"қалдық көлемі","C":"ингаляцияның резервтік көлемі","D":"дем шығарудың резервтік көлемі","E":"қалыпты тыныс алу және дем шығару көлемі"},"correct":"B"},{"num":13,"question":"Тыныштық жағдайында тыныс алу кезінде, кеуде қуысының тік бағытта көлемінің ұлғаюына ықпал етеді:","answers":{"A":"иық белдеуінің бұлшықеттері","B":"сыртқы қабырға аралық бұлшықеттер","C":"шеміршек аралық бұлшықеттер","D":"диафрагма","E":"іш бұлшықеттері"},"correct":"A"},{"num":14,"question":"Қалыпты жағдайда ересек адамның тыныс алу қозғалыстарының орташа саны:","answers":{"A":"1 минутта 20-25","B":"норма белгіленбеген","C":"1 минутта 16-18","D":"1 минутта 30-35","E":"1 минутта 60-80"},"correct":"C"},{"num":15,"question":"Тыныс алу келесі факторларды ынталандырады:","answers":{"A":"артериялық қандағы азот кернеуінің жоғарылауы","B":"гипероксия","C":"гипокапния","D":"гиперкапния","E":"төмендеу веноздық қандағы азот кернеуі"},"correct":"A"},{"num":16,"question":"Гиперпноэ қан құрамындағы төменде көрсетілген өзгерістердің барлығында пайда болуы мүмкін, тек біреуінен басқа:","answers":{"A":"гиперкапния","B":"гипокапния","C":"гипоксемия","D":"ацидоз","E":"асфиксия"},"correct":"A"},{"num":17,"question":"Тыныс алуды реттеуде қандай рецепторлар жетекші рөл атқарады:","answers":{"A":"оң жақ атериальды барорецепторлар","B":"каротид синусының барорецепторлары","C":"қолқа доғасының барорецепторлары","D":"бүйрек хеморецепторлары","E":"каротид синусының хеморецепторлары"},"correct":"E"},{"num":18,"question":"Оттегі қанмен қандай қосылыс түрінде тасымалданады:","answers":{"A":"метгемоглобин түрінде гемоглобинмен байланысқан","B":"гемоглобинмен оксигемоглобин түрінде байланысқан","C":"карбоксигемоглобин түрінде гемоглобинмен байланысқан","D":"карбгемоглобин түрінде гемоглобинмен байланысқан","E":"қалпына келтірілген гемоглобин түрінде гемоглобинмен байланысқан"},"correct":"B"},{"num":19,"question":"Тыныс алу күшеймейді:","answers":{"A":"гиперкапния","B":"гипокапния","C":"қанның РН төмендеуі","D":"гипоксия","E":"асфиксия"},"correct":"A"},{"num":20,"question":"Қандағы оттегінің жетіспеушілігі аталады:","answers":{"A":"гипероксия","B":"нормоксия","C":"гипоксия","D":"гипоксемия","E":"гиперкапния"},"correct":"D"},{"num":21,"question":"Тыныштықта тыныс алу қалай аталады:","answers":{"A":"гиперпноэ","B":"апноэ","C":"брадипноэ","D":"эупноэ","E":"тахипноэ"},"correct":"A"},{"num":22,"question":"Қай термин тыныс алуды тоқтатуды білдіреді:","answers":{"A":"эупноэ","B":"апноэ","C":"брадипноэ","D":"гиперпноэ","E":"тахипноэ"},"correct":"A"},{"num":23,"question":"Өкпе желдетілуінің артуын қандай термин сипаттайды:","answers":{"A":"гиперкапния","B":"апноэ","C":"апноэ","D":"гиперпноэ","E":"брадипноэ"},"correct":"D"},{"num":24,"question":"Қандағы СО2 кернеуін төмендету:","answers":{"A":"гиперкапния","B":"гипоксия","C":"гипоксемия","D":"гипокапния","E":"гиперпноэ"},"correct":"D"},{"num":25,"question":"Тыныс алу орталығының қандай деңгейімен паттерн тынысы байланысады:","answers":{"A":"мишық","B":"жұлын","C":"варолий көпірі аймағы","D":"CBP","E":"варолий көпірі"},"correct":"E"},{"num":26,"question":"ОЖЖ қай бөлімдерінде тыныс алу орталығының бөлігі жоқ:","answers":{"A":"таламус","B":"сакрум","C":"гипоталамус","D":"мишық","E":"мойын бөлімі"},"correct":"D"},{"num":27,"question":"Тыныштық күйде тыныс алу орталығы белсенділігінің жетекші гуморальдық факторы болып табылады:","answers":{"A":"алкалоз","B":"гипоксемия","C":"ацидоз","D":"гиперкапния","E":"гипероксемия"},"correct":"D"},{"num":28,"question":"Қандай рецепторлардың белсенділігі дем шығарумен қамтамасыз етіледі:","answers":{"A":"глюкорецепторлар","B":"хеморецепторлар","C":"механорецепторлар","D":"ирритантты рецепторлар","E":"барорецепторлар"},"correct":"D"},{"num":29,"question":"Тыныс алу орталығының қай деңгейінде тыныс алудың ерікті түрі қалыптасады:","answers":{"A":"жұлын","B":"қыртысты","C":"бульбарлы","D":"варолий көпірі","E":"аралық"},"correct":"B"},{"num":30,"question":"Геринг–Брейер рефлексі:","answers":{"A":"инспираторлық-қоздырғыш","B":"инспираторлық-тежегіш","C":"экспираторлық-тежегіш","D":"инспираторлық-тежегіш","E":"экспираторлық-қоздырғыш"},"correct":"C"},{"num":31,"question":"Өкпе ісінуі кезінде ентігуді қандай рецепторлардың белсенділігімен байланыстырады:","answers":{"A":"барорецепторлар","B":"юкстакапиллярлық","C":"механорецепторлар","D":"глюкорецепторлар","E":"ирритантных"},"correct":"E"},{"num":32,"question":"Тыныс алуды реттеуге қатысатын орталық рецепторлардың түрлері:","answers":{"A":"барорецепторлар","B":"тыныс алу жолдарының механорецепторлары","C":"ирритантты рецепторлар","D":"хеморецепторлар","E":"осморецепторлар"},"correct":"D"},{"num":33,"question":"Газдардың парциалды қысымы:","answers":{"A":"олардың сұйық ортадағы концентрациясы","B":"ауа ортасындағы газдың мөлшері","C":"олардың тіндердегі концентрациясы","D":"оксигемоглобинде","E":"карбоксигемоглобинде"},"correct":"B"},{"num":34,"question":"Газ кернеуі:","answers":{"A":"топырақтағы газ мөлшері","B":"ауадағы газ концентрациясы","C":"олардың сұйықтықтардағы құрамы","D":"оксигемоглобинде","E":"карбоксигемоглобинде"},"correct":"C"},{"num":35,"question":"Кессон ауруы келесі жағдайларда пайда болуы мүмкін:","answers":{"A":"тереңдікке сүңгу","B":"ұшақпен ұшу кезінде","C":"биік таулар","D":"тереңдікте жұмыс істеу","E":"жоғары қысымды аймақтан төмен қысымды аймаққа жылдам көтерілуден"},"correct":"E"},{"num":36,"question":"Биіктік ауруының дамуы байланысты:","answers":{"A":"гипокапния","B":"гипоксемия","C":"ацидоз","D":"гиперкапния","E":"алкалоз"},"correct":"B"},{"num":37,"question":"Өкпенің гипервентиляциясы жоғарылаған кезде, организмнен көмірқышқыл газының артық шығарылуынан пайда болады:","answers":{"A":"газдық ацидоз","B":"газдық алкалоз","C":"метаболикалық ацидоз","D":"өтелмеген ацидоз","E":"метаболикалық алкалоз"},"correct":"B"},{"num":38,"question":"Өкпедегі сурфактант барлық аталған функцияларды орындайды, мынадан басқа:","answers":{"A":"альвеолалардың төмендеуіне және ателектаздардың пайда болуына жол бермейді","B":"беттік керілуді төмендету арқылы өкпенің созылуын арттырады","C":"жергілікті иммунитетті қамтамасыз етеді","D":"ауаның кіші альвеолалардан үлкен альвеолаларға өтуіне жол бермейді","E":"сұйықтықтың өкпе капиллярларынан альвеолалардың бетіне өтуіне жол бермейді"},"correct":"C"},{"num":39,"question":"Паттерн тыныс алуы деп түсініледі:","answers":{"A":"физиологиялық өлі кеңістік","B":"өкпенің өмірлік сыйымдылығының мөлшері","C":"өкпенің жалпы сыйымдылығының шамасы","D":"дем алу және дем шығару ұзақтығы, тыныс алу көлемінің мөлшері, тыныс алудың минуттық көлемі","E":"альвеолярлы өлі кеңістік"},"correct":"D"},{"num":40,"question":"Жоғарғы тыныс жолдарының рецепторлары тітіркенген кезде қандай қорғаныс рефлекстері пайда болады:","answers":{"A":"дем алу, дем шығару","B":"ингаляция","C":"жөтел, түшкіру","D":"кідірту","E":"дем алу, кідірту, дем шығару"},"correct":"C"},{"num":41,"question":"Тыныс алу бұлшықеттеріне қандай ОЖЖ нейрондарынан импульс келеді:","answers":{"A":"ми қыртысының нейрондарынан","B":"церебральды нейрондардан","C":"гипоталамус нейрондарынан","D":"варолий көпірінің нейрондарынан","E":"тыныс алу орталығының экспираторлық және инспираторлық нейрондарынан"},"correct":"E"},{"num":42,"question":"Жиі және терең тыныс алу қозғалыстарының пайда болуы:","answers":{"A":"диспноэ","B":"апноэ","C":"гиперпноэ","D":"апнейси","E":"эйпноэ"},"correct":"C"},{"num":43,"question":"Тыныс алу жолдарының өлі кеңістігіне жатпайды:","answers":{"A":"трахея қуысы","B":"мұрын қуысы","C":"плевра аралық саңлау","D":"көмей","E":"бронх қуысы"},"correct":"C"},{"num":44,"question":"Қалыпты тыныс алуды білдіретін термин:","answers":{"A":"апное","B":"эйпное","C":"тахипное","D":"диспное","E":"гиперперное"},"correct":"B"},{"num":45,"question":"Көмірқышқыл газының гемоглобинмен қосылуы аталады:","answers":{"A":"метгемоглобин","B":"оксигемоглобин","C":"карбоксигемоглобин","D":"оксид формасы","E":"карбгемоглобин"},"correct":"C"},{"num":46,"question":"Қалыпты тыныс алғаннан кейін ауаның максималды дем алу көлемі деп аталады:","answers":{"A":"өкпенің жалпы сыйымдылығы","B":"өкпенің өмірлік сыйымдылығы","C":"тыныс алу көлемі","D":"резервтік дем алу көлемі","E":"минуттық тыныс алу көлемі"},"correct":"D"},{"num":47,"question":"Сопақша мида инспираторлық және экспираторлық нейрондары арасында тежелудің қандай түрі бар:","answers":{"A":"бүйірлік","B":"реципрокті","C":"қайтару","D":"орталық","E":"пессимал"},"correct":"B"},{"num":48,"question":"ОЖЖ қай бөлімі еріксіз тыныс алуды реттейді:","answers":{"A":"диенцефалон","B":"мишық","C":"жұлын","D":"сопақша ми","E":"үлкен жарты шардың қабығы"},"correct":"D"},{"num":49,"question":"Каллапстық ауа бұл:","answers":{"A":"тыныш тыныс алғаннан кейін қосымша дем шығаруға болатын ауа көл","B":"максималды дем шығарғаннан кейін өкпеде қалған ауа көлемі","C":"өкпеде толығымен құлдырағаннан кейін қалған ауа емі","D":"өлгеннен кейін өкпеде қалған ауа көлемі","E":"өлі кеңістіктегі ауа көлемі"},"correct":"D"},{"num":50,"question":"Ағзадан өкпемен шығарылатын заттар:","answers":{"A":"су буы, минералдар, көмірқышқыл газы, оттегі","B":"көмірқышқыл газы, оттегі, ауыр металдар","C":"көміртегі тотығы, су буы, алкоголь буы","D":"көмірқышқыл газы, су буы, алкоголь буы, газды есірткі","E":"алкоголь буы, газ есірткі, минералдар"},"correct":"D"},{"num":51,"question":"Қалдық көлем:","answers":{"A":"тыныш тыныс алғаннан кейін қосымша дем шығаруға болатын ауа көлемі","B":"максималды дем шығарғаннан кейін өкпеде қалған ауа көлемі","C":"өлгеннен кейін өкпеде қалған ауа көлемі","D":"өлі кеңістіктегі ауа көлемі","E":"тыныш дем шығарудың өкпесінде қалған ауа көлемі"},"correct":"B"},{"num":52,"question":"Су мен қоректік заттардың негізгі сіңуі жүреді:","answers":{"A":"асқазанда","B":"ауыз қуысында","C":"аш ішекте","D":"тоқ ішекте","E":"өңеште"},"correct":"C"},{"num":53,"question":"Ауыз қуысының функцияларына мыналар жатады:","answers":{"A":"тағамдық заттардың соңғы гидролизі, аминқышқылдарының сіңуі","B":"тамақты сақтау, май гидролизі","C":"ұнтақтау, ылғалдандыру, тамақ кесектерін қалыптастыру","D":"гормондар өндірісі, қоректік заттардың сіңуі, инкреция","E":"тамақты сақтау, аминқышқылдарының сіңуі, инкреция"},"correct":"C"},{"num":54,"question":"Шартсыз сілекей бөлетін рефлекстер басталады:","answers":{"A":"ауыз қуысының терморецепторлары","B":"ауыз қуысының дәм бүршіктері","C":"көру және иіс сезу рецепторлары","D":"иіс сезу рецепторлары","E":"ауырсыну рецепторлары"},"correct":"B"},{"num":55,"question":"Дені сау адамда тәулігіне бөлінетін сілекей мөлшері қалыпты жағдайда:","answers":{"A":"2,5 – 3","B":"0,5 л","C":"300 мл","D":"1,5-2 л","E":"0,5-1 л"},"correct":"D"},{"num":56,"question":"Парасимпатикалық нервтердің тітіркенуі кезінде сілекей бөлінеді:","answers":{"A":"бейтарап","B":"қышқыл","C":"қою, тұтқыр","D":"сұйық","E":"сілтілі"},"correct":"D"},{"num":57,"question":"Асқазан-ішек жолына сіңу шарттары:","answers":{"A":"шектеулі байланыс уақыты","B":"олигомерлердің болуы","C":"соңғы гидролиз өнімдерінің болуы","D":"фермент белсенділігінің төмендеуі","E":"бейтарап рН ферменттері"},"correct":"C"},{"num":58,"question":"Симпатикалық нервтердің тітіркенуі кезінде сілекей бөлінеді:","answers":{"A":"қою, тұтқыр","B":"сұйық","C":"қышқыл","D":"бейтарап","E":"сілтілі"},"correct":"A"},{"num":59,"question":"Заттардың пассивті тасымалдануының негізгі шарты:","answers":{"A":"тасымалдаушылардың болуы","B":"олигомерлердің болуы","C":"АТФ энергиясы","D":"үлкен сіңіру алаңы","E":"концентрация градиенті"},"correct":"E"},{"num":60,"question":"Ақуыздарды, майларды және көмірсуларды сіңірілуі жүреді:","answers":{"A":"пассивті диффузия","B":"белсенді диффузия","C":"пассивті тасымалдау","D":"фагоцитоз","E":"белсенді тасымалдау"},"correct":"E"},{"num":61,"question":"Бір күнде адамнан бөлінетін өт мөлшері:","answers":{"A":"0,8-1 л","B":"1,5-2 л","C":"0,3 – 0,4","D":"2 – 2,5","E":"0,5 -, 08 л"},"correct":"A"},{"num":62,"question":"Ішек шырыны липазасын белсендіру жүзеге асырылады:","answers":{"A":"өт қышқылдары","B":"тұз қышқылы","C":"энтерокиназа","D":"химотрипсин","E":"асқазан қышқылдары"},"correct":"A"},{"num":63,"question":"Асқазанда секрецияланады:","answers":{"A":"пепсиндер","B":"трипсин, холецистокинин","C":"амилаза, мальтаза","D":"липаза","E":"трансаминаза"},"correct":"A"},{"num":64,"question":"Тұз қышқылының функциялары:","answers":{"A":"гастрин, гистаминнің бөлінуін ынталандырады","B":"қорғаныс","C":"амилаза, мальтазаны белсендіру","D":"сілтілі ортаны құру.","E":"фагоцитоз"},"correct":"A"},{"num":65,"question":"Өттің негізгі компоненті:","answers":{"A":"тұз қышқылы","B":"пепсин","C":"трипсин","D":"карбоксипептидаза","E":"өт қышқылдары"},"correct":"E"},{"num":66,"question":"Ұйқы безінің секрециясының негізгі гуморальдық реттеушісі","answers":{"A":"HCl","B":"инсулин","C":"глюкагон","D":"секретин","E":"холестероза"},"correct":"D"},{"num":67,"question":"Өт құрамын зерттеу үшін қолданылады:","answers":{"A":"асқазанды зондтау","B":"дуоденальды зондтау","C":"бауыр рентгенографиясы","D":"бауырды ультрадыбыстық зерттеу","E":"рH-метрия"},"correct":"B"},{"num":68,"question":"Асқазан сөлінің негізгі ферменттерінің бірі:","answers":{"A":"карбоксипептидаза","B":"амилаза","C":"трипсин","D":"пепсин","E":"лизоцим"},"correct":"D"},{"num":69,"question":"Асқазанның негізгі гормоны:","answers":{"A":"гастрин","B":"секретин","C":"холецистокинин","D":"вилликинин","E":"инсулин"},"correct":"C"},{"num":70,"question":"Асқазан-ішек жолдарының қай бөлімінде ақуызды тағамның ыдырауы басталады:","answers":{"A":"асқазанда","B":"ауыз қуысында","C":"өңеште","D":"аш ішекте","E":"тоқ ішекте"},"correct":"D"},{"num":71,"question":"Майларды қандай зат эмульсиялайды:","answers":{"A":"пепсиноген","B":"тұз қышқылы","C":"өт қышқылдары","D":"ұйқы безінің ферменттері","E":"мукоид"},"correct":"C"},{"num":72,"question":"Ішек кірпікшілерінің моторикасын күшейтеді:","answers":{"A":"секретин, өт","B":"адреналин, өт қышқылдары","C":"вазоинтестинальды пептид, энтерокиназа","D":"вилликинин, өт қышқылдары","E":"энтерогастрон, глюкоза"},"correct":"D"},{"num":73,"question":"Асқазан-ішек жолдарының секреторлық және моторлық қызметі нервтердің әсерінен күшейеді:","answers":{"A":"парасимпатикалық","B":"симпатикалық","C":"соматикалық","D":"сенсорлық","E":"афферентті"},"correct":"A"},{"num":74,"question":"Өт әсерінен асқазан-ішек қозғалғыштығы:","answers":{"A":"өзгермейді","B":"төмендейді","C":"артады","D":"жоғалады","E":"фазалық өзгереді"},"correct":"C"},{"num":75,"question":"Аш ішектің келесі функциялары бар:","answers":{"A":"экскреторлық, реттеуші, моторлы, эндокриндік","B":"секреторлық, моторлы, сорғыш, экскреторлық","C":"сіңіру, секреторлық, депозиттік, моторлы","D":"терморегулятор, секреторлық, сіңіру, мотор","E":"инкреторлық, резервуарлық, моторлы, реттеуші"},"correct":"B"},{"num":76,"question":"\"Қиялмен тамақтандыру\" тәжірибесі:","answers":{"A":"асқазан мен ішекке фистуланы қолдану","B":"Павлов бойынша оқшауланған қарыншалық операция және эзофаготомия","C":"өңешті кесу (эзофаготомия)және асқазанға фистуланы қолдану","D":"аш ішектің бір бөлігін оқшаулау операциясы және сілекей безінің шығару жолына фистуланы қолдану","E":"эзофаготомия және фистуланы сілекей безінің шығару жолына қолдану"},"correct":"C"},{"num":77,"question":"Бұл ферментті И.П. Павлов ферменттің \"ферменті\" деп атады:","answers":{"A":"энтерокиназа","B":"трипсин","C":"гастрин","D":"нуклеаза","E":"липаза"},"correct":"A"},{"num":78,"question":"Ересек сау адамның ас қорыту жолдарының микрофлорасы ең көп \"қоныстанған\":","answers":{"A":"аш ішек","B":"асқазан","C":"12-елі ішек","D":"тоқ ішек","E":"шажырқай"},"correct":"D"},{"num":79,"question":"12 елі ішекке өт қашан шығады?","answers":{"A":"үздіксіз","B":"асқазанның жиырылуымен.","C":"қандағы қант құрамына байланысты.","D":"ауадағы оттегінің құрамына байланысты.","E":"мезгіл-мезгіл тамақтану кезінде"},"correct":"E"},{"num":80,"question":"Өт құрамына кіретін қандай зат басқаларға қарағанда липидтерге көбірек әсер етеді?","answers":{"A":"билирубин","B":"өт қышқылдары","C":"аминқышқылдары","D":"холестерин","E":"фосфолипидтер"},"correct":"B"},{"num":81,"question":"Өт функцияларына жатпайды:","answers":{"A":"майларды эмульсиялау","B":"париетальды ас қорытуға қатысу","C":"ішекте сілтілі рН құру","D":"асқазан сөлінің пепсиндерін белсендіру","E":"липидтердің ыдырауы"},"correct":"D"},{"num":82,"question":"Гипоталамустың \"аштық орталығының\" қозуы:","answers":{"A":"\"аштық орталығы\" жасушаларын жуатын \"аш қан\"","B":"\"аш қан\" (қоректік заттары аз қан) қоздыратын тамырлар мен тіндердің хеморецепторларынан келетін импульс","C":"қанықтыру орталығын белсендіру","D":"гипоталамус осморецепторларының импульсі","E":"асқазан сөлін өндіруді белсендіру"},"correct":"B"},{"num":83,"question":"Тоқ ішектің моторикасын ынталандырушы болып табылмайды","answers":{"A":"гастрин","B":"вагус нерві","C":"симпатикалық жүйке","D":"өт қышқылдары","E":"сілекей"},"correct":"C"},{"num":84,"question":"Ішек секрециясының ингибиторы болып табылады","answers":{"A":"соматостатин","B":"тұз қышқылы","C":"мотилин","D":"ВИП","E":"сілекей"},"correct":"A"},{"num":85,"question":"Қанның ақуыз фракциясын құрайды?","answers":{"A":"гамма-глобулиндер","B":"альбуминдер","C":"альфа-глобулиндер","D":"бета-глобулиндер","E":"фибриноген"},"correct":"B"},{"num":86,"question":"Плазмаға Hb шығарумен эритроциттік қабықтың бұзылуы не деп аталады?","answers":{"A":"плазмолиз","B":"гемолиз","C":"фибринолиз","D":"гемостаз","E":"лизис"},"correct":"B"},{"num":87,"question":"Қанның түстік  көрсеткіші-бұл?","answers":{"A":"эритроциттер көлемінің лейкоциттер көлеміне қатынасы","B":"эритроциттер көлемінің қан көлеміне пайыздық қатынасы","C":"қызыл қан жасушаларының ретикулоциттерге қатынасы","D":"эритроциттердің гемоглобинмен салыстырмалы қанығуы","E":"тромбоциттер көлемінің эритроциттер көлеміне қатынасы"},"correct":"D"},{"num":88,"question":"Гемоглобиннің қай түрі O2-ге ең жоғары жақындығы бар:","answers":{"A":"ұрықтың гемоглобині (фетальді)","B":"ересек гемоглобин","C":"карбоксигемоглобин","D":"карбегемоглобин","E":"ересек гемоглобин"},"correct":"A"},{"num":89,"question":"Дені сау адамда эритроциттер қалай жойылады?","answers":{"A":"ми-жұлын сұйықтығында осмостық гемолиз","B":"көкбауыр мен бауырдағы жасушаішілік гемолиз","C":"тамырішілік гемолиз","D":"миелоидты ұлпадағы жасушаішілік гемолиз","E":"лимфа тамырларындағы биологиялық гемолиз"},"correct":"D"},{"num":90,"question":"Төмендегі гормондардың қайсысы эритропоэзді басады?","answers":{"A":"эстрогендер","B":"андрогендер","C":"тироксин","D":"глюкокортикоидтар","E":"минералкортикоидтар"},"correct":"B"},{"num":91,"question":"Эозинофилдер қандай рөл атқарады?","answers":{"A":"фагоцитоз және микробтар мен жасуша қалдықтарының жойылуы","B":"көмірқышқыл газының тасымалдануы","C":"қан плазмасының осмостық қысымын ұстап тұру","D":"антиденелердің түзілуі","E":"паразитке қарсы және аллергияға қарсы әсері"},"correct":"E"},{"num":92,"question":"Нейтрофилдер қандай қызмет атқарады?","answers":{"A":"қанның агрегация жағдайын реттеуге қатысу","B":"гепарин, гистамин, серотонин синтезі және секрециясы","C":"мастикалық жасуша түйіршіктерінің фагоцитозы, гистаминнің гистаминаза әсерінен ыдырауы","D":"микробтардың, токсиндердің фагоцитозы, цитокиндердің түзілуі","E":"тамыр тонусын реттеуге қатысу"},"correct":"D"},{"num":93,"question":"В лимфоциттер қандай қызмет атқарады?","answers":{"A":"гистамин мен гепариннің түзілуі","B":"микробтардың фагоцитозы","C":"антидене түзілуі (гуморальды иммунитет)","D":"жасушалық иммунитеттің қалыптасуы","E":"гельминттердің жойылуы"},"correct":"C"},{"num":94,"question":"Моноциттердің негізгі міндеті қандай?","answers":{"A":"микробтардың фагоцитозы, олардың бетіндегі антигендерді басқа иммунокомпетентті жасушаларға түсіру, өңдеу және ұсыну","B":"аллергиялық реакцияларға қатысу","C":"иммуноглобулиндердің тікелей түзілуі","D":"базофилдер қызметінің тежелуі","E":"гельминттердің жойылуы"},"correct":"A"},{"num":95,"question":"Коагуляциялық гемостаз неден басталады?","answers":{"A":"протромбиназаның түзілуінен","B":"бауырда фибриноген синтезінен","C":"фибриннің түзілуінен","D":"фибринді тромбтың ретракциясынан","E":"тромбин түзілуінен"},"correct":"A"},{"num":96,"question":"Фибрин мыналарды жоя алады:","answers":{"A":"гепарин","B":"тромбин","C":"плазмин","D":"протромбиназа","E":"фибринді тұрақтандырушы фактор"},"correct":"C"},{"num":97,"question":"Бірінші қан тобын таңдаңыз:","answers":{"A":"альфа- және бета-агглютининдер, А- және В-агглютиногендері жоқ","B":"А-агглютиноген және альфа-агглютинин","C":"В-агглютиноген және бета-агглютинин","D":"А- және В-агглютиногендер, альфа- және бета-агглютининдер жоқ","E":"А-агглютиноген және бета-агглютинин"},"correct":"A"},{"num":98,"question":"Екінші қан тобы:","answers":{"A":"А-агглютиноген және альфа-агглютинин","B":"А-агглютиноген және бета-агглютинин","C":"В-агглютиноген және бета-агглютинин","D":"В-агглютиноген және альфа-агглютинин","E":"А- және В-агглютиногендер"},"correct":"B"},{"num":99,"question":"Төртінші қан тобын атаңыз:","answers":{"A":"агглютиногендер А және В, альфа және бета агглютининдер жоқ","B":"альфа және бета агглютининдер","C":"агглютиноген А және бета-агглютинин","D":"агглютиноген В және альфа-агглютинин","E":"агглютиноген В және бета-агглютинин"},"correct":"A"},{"num":100,"question":"Оттегін тасымалдайтын гемоглобин қалай аталады:","answers":{"A":"карбоксигемоглобин","B":"карбегемоглобин","C":"метгемоглобин","D":"оксигемоглобин","E":"дезоксигемоглабин"},"correct":"D"},{"num":101,"question":"Гипопротеинемияға тән:","answers":{"A":"қан қысымының жоғарылауы","B":"жасушалық ісіну","C":"бірдей тіндік және жасушалық ісіну","D":"айналымдағы қан көлемін ұлғайту","E":"тіндердің ісінуі"},"correct":"E"},{"num":102,"question":"Гиперпротеинемия кезінде байқалады ?","answers":{"A":"қан қысымының жоғарылауы","B":"тіндердің ісінуі","C":"жасушалық ісіну","D":"бірдей тіндік және жасушалық ісіну","E":"айналымдағы қан көлемін ұлғайту"},"correct":"E"},{"num":103,"question":"32 жастағы сау әйелдің гематокрит көрсеткіші:","answers":{"A":"28-35%","B":"30-36%","C":"36-38%","D":"40-45%","E":"48-50%"},"correct":"D"},{"num":104,"question":"Лейкограмманы солға жылжыту:","answers":{"A":"лимфоциттер мен моноциттер санының артуы","B":"жас және жолақты нейтрофилдер санының азаюы","C":"жас және жолақты нейтрофилдер санының артуы","D":"базофилдер мен эозинофилдер санының артуы","E":"лейкоциттердің барлық түрлерінің жоғарылауы"},"correct":"C"},{"num":105,"question":"Тромбоцитопения пайда болғанда:","answers":{"A":"қан кету уақыты да, қанның ұю уақыты да бірдей дәрежеде артады","B":"қан кету уақыты күрт артқан, ұю уақыты шамалы өзгерген","C":"қан кету уақыты аз өзгерді, ұю уақыты күрт өсті","D":"Қан кету уақыты да, ұю уақыты да қалыпты шектерде","E":"қан кету уақыты да, қанның ұю уақыты да бірдей дәрежеде қысқарады"},"correct":"C"},{"num":106,"question":"Антирезус-агглютининдердің түзілуі, қан құю кезінде пайда болады:","answers":{"A":"Rh теріс реципиентке Rh теріс қан","B":"резус-оң қан резус-оң реципиентке","C":"Rh-теріс реципиентке Rһ-оң қан","D":"резус-теріс қан резус-оң реципиентке","E":"ешқандай жағдайда антирезус-агглютининдер түзілмейді"},"correct":"C"},{"num":107,"question":"IV қан тобы бар реципиентке қолайлы:","answers":{"A":"төртінші топ","B":"кез келген топ","C":"екінші топ","D":"бірінші топ","E":"үшінші топ"},"correct":"B"},{"num":108,"question":"Гемоглобиннің 95г/л дейін төмендеуі келесі себептерге байланысты болуы мүмкін:","answers":{"A":"гипопротеинэмия","B":"гематокрит санының өсуі","C":"ағзадағы темір тапшылығы","D":"эритроциттердің гемолизі","E":"қан ұюының төмендеуі"},"correct":"C"},{"num":109,"question":"Дені сау әйелдегі гематокрит:","answers":{"A":"30-36%","B":"40-45%","C":"36-38%","D":"28-35%","E":"48-50%"},"correct":"B"},{"num":110,"question":"Келесі көрсеткіштерді түсіндіріңіз: гемоглобин 90 г/л, эритроциттер 3,5 х 10 12/л, КС 1,0.","answers":{"A":"эритроциттер санының артуы","B":"гипогемоглобинемия – эритроциттер аз болуы","C":"нормохромды анемия","D":"гемоглобин мөлшерінің төмендеуі","E":"лейкоциттер формуласының солға ығысуы"},"correct":"C"},{"num":111,"question":"Егер қандағы фибриноген деңгейі 2 есе жоғары болса, жүкті әйелде жүктіліктің 38 аптасында ЭТЖ көрсеткіші қалай өзгереді?","answers":{"A":"40-50 мм/сағ","B":"0-5 мм/сағ","C":"3-12 мм/сағ","D":"5-10 мм/сағ","E":"10-15 мм/сағ"},"correct":"A"},{"num":112,"question":"Қанның ұюының даму жылдамдығын анықтаған кезде қандай көрсеткішке назар аудару керек?","answers":{"A":"жалпы қан ұю уақыты","B":"қандағы эритроциттер саны","C":"қан кету уақыты","D":"қандағы плазминдердің құрамы","E":"қандағы тромбоциттер саны"},"correct":"A"},{"num":113,"question":"Егер агглютинация I, II, III топтардың сарысуларымен болса, онда зерттелетін қан:","answers":{"A":"I (O) тобы","B":"IV (AB) тобы","C":"II (A2) тобы","D":"II (A1) тобы","E":"III (В) тобы"},"correct":"B"},{"num":114,"question":"Газдың альвеолалардағы тасымалдануы:","answers":{"A":"осмос","B":"белсенді тасымалдау","C":"диффузия","D":"пиноцитоз","E":"гидростатикалық қысым градиенті"},"correct":"C"},{"num":115,"question":"Қан қысымы мыналарға байланысты:","answers":{"A":"қанның рН","B":"қанның ағысының сызықтық жылдамдығы және эритроциттердің осмостық кедергісі","C":"жүрек қызметі және перифериялық тамырлардың кедергісі","D":"эритроциттердің осмостық төзімділігі","E":"өкпенің өмірлік сыйымдылығы"},"correct":"C"},{"num":116,"question":"Қандағы гормондармен байланысты:","answers":{"A":"хиломикрондар","B":"мицелла","C":"плазмалық глобулиндер","D":"қанның түзілген элементтері","E":"плазмалық альбуминдер"},"correct":"C"},{"num":117,"question":"Глюкоза қайта сіңеді:","answers":{"A":"пассивті тасымал","B":"бастапқы белсенді тасымал","C":"қайталама-белсенді тасымал","D":"концентрация градиенті бойынша","E":"пиноцитоза"},"correct":"C"},{"num":118,"question":"Біріншілік зәрдің тәуліктік мөлшері","answers":{"A":"5-8 л","B":"2-3 л","C":"150-180 л","D":"10-50 л","E":"300-350 л"},"correct":"C"},{"num":119,"question":"Екіншілік зәр қайда түзіледі","answers":{"A":"бүйрек түтікшелерінде","B":"несепағарда","C":"нефронда","D":"қуықта","E":"бүйрек капсуласында"},"correct":"A"},{"num":120,"question":"Глюкоза қандай жолмен реабсорбцияланады","answers":{"A":"біріншілік-белсенді транспорт","B":"екіншілік-белсенді транспорт","C":"пассивті транспорт","D":"концентрация градиенті бойынша","E":"пиноцитоз"},"correct":"B"},{"num":121,"question":"Бүйрек арқылы организмнен толығымен шығарылатын зат","answers":{"A":"ренин","B":"аминқышқылдары","C":"глюкоза","D":"адреналин","E":"инулин"},"correct":"E"},{"num":122,"question":"Бүйректің инкреторлық функциясы","answers":{"A":"сурфактанттың синтезі және қанға бөлінуі","B":"катехоламиндердің синтезі","C":"ренин, эритропоэтин, урокиназа, брадикинин синтезі және қанға бөлінуі","D":"протеолитикалық ферменттердің синтезі","E":"натрийуретикалық пептидтің түзілуі"},"correct":"C"},{"num":123,"question":"Екіншілік зәр қайда жинақталады","answers":{"A":"нефронда","B":"бүйрек түтікшелерінде","C":"несепағарда","D":"қуықта","E":"бүйрек капсуласында"},"correct":"C"},{"num":124,"question":"ЮГА жасушалары қандай гормонды бөледі","answers":{"A":"окситоцин","B":"ренин","C":"вазопрессин","D":"адреналин","E":"соматотропин"},"correct":"B"},{"num":125,"question":"Бүйрек шумақшасының капсуласында жүзеге асырылады","answers":{"A":"сору","B":"реабсорбция","C":"секреция","D":"фильтрация","E":"диффузия"},"correct":"D"},{"num":126,"question":"Нефрон түтікшелерінен Na-дың қанға сіңірілуін арттыратын гормон","answers":{"A":"паратгормон","B":"АДГ","C":"инсулин","D":"альдостерон","E":"ренин"},"correct":"D"},{"num":127,"question":"Зәрдің түзілуінің негізінде үш негізгі процесс жатыр","answers":{"A":"шумақшалық фильтрация, түтікшелік реабсорбция және секреция","B":"шумақшалық реабсорбция, түтікшелік фильтрация және секреция","C":"шумақшалық секреция, түтікшелік реабсорбция және фильтрация","D":"шумақшалық секреция және фильтрация, түтікшелік реабсорбция","E":"шумақшалық реабсорбция және секреция, түтікшелік фильтрация"},"correct":"A"},{"num":128,"question":"Бүйректің қан түзілуді реттеуге қатысуы ондағы ненің өндірісіне байланысты","answers":{"A":"урокиназалар","B":"ренин","C":"ангиотензин","D":"эритропоэтин","E":"окситоцин"},"correct":"D"},{"num":129,"question":"Тәулігіне қалыпты жағдайда қалыптасатын біріншілік зәрдің мөлшері","answers":{"A":"8л","B":"0,2 л","C":"1,5 л","D":"180л","E":"50л"},"correct":"D"},{"num":130,"question":"Тәулігіне қалыпты жағдайда қалыптасатын соңғы зәрдің мөлшері","answers":{"A":"1-1, 5 л","B":"0,2 мл","C":"8 л","D":"50л","E":"180л"},"correct":"A"},{"num":131,"question":"Зәр шығару жүйесінің қай бөлімі кері айналдыра-ағызу жүйесінің механизмін қамтамасыз етеді","answers":{"A":"Генле ілмектері","B":"бүйрек шумақшалары","C":"қуық","D":"бүйрек астаушасы","E":"несепағар"},"correct":"A"},{"num":132,"question":"Альдостерон гормоны зәр түзілу процесінде қандай рөл атқарады","answers":{"A":"судың реабсорбциясы","B":"натрийдің реабсорбциясы","C":"глюкозаның реабсорбциясы","D":"мочевина реабсорбциясы","E":"ақуыздардың реабсорбциясы"},"correct":"B"},{"num":133,"question":"Зәрде глюкозаның пайда болуы қалай аталады","answers":{"A":"глюкозурия","B":"полиурия","C":"протеинурия","D":"уремия","E":"кетонурия"},"correct":"A"},{"num":134,"question":"Әйелдердің жыныс гормондарын атаныз","answers":{"A":"андрогендер","B":"эстрогендер","C":"катехоламиндер","D":"либериндер","E":"статиндер"},"correct":"B"},{"num":135,"question":"Ерлердің жыныс гормондарын атаныз","answers":{"A":"катехоламиндер","B":"андрогендер","C":"эстрагендер","D":"либериндер","E":"статиндер"},"correct":"B"},{"num":136,"question":"Бүйректің құрылымдық-функционалдық бірлігі","answers":{"A":"бүйрек капсуласы","B":"нефрон","C":"ацинус","D":"бүйрек пирамидасы","E":"нейрон"},"correct":"B"},{"num":137,"question":"Бүйректегі фильтрация - бұл","answers":{"A":"су мен ондағы еріген заттардың түтікшелерден қанға өту процесі","B":"су мен ондағы еріген заттардың қаннан Генле ілмегіне өту процесі","C":"су мен ондағы еріген заттардың қаннан Боуман-Шумлянский капсуласына өту процесі","D":"су мен ондағы еріген заттардың түтікшелерден жинақтаушы түтікшелерге өту процесі","E":"зәр түзілу процесі"},"correct":"C"},{"num":138,"question":"Адамда нормада тәулігіне біріншілік зәр қандай мөлшерде түзіледі","answers":{"A":"5-6 литр","B":"1,5-2,0 литр","C":"15-20 литр","D":"30-40 литр","E":"150-180 литр"},"correct":"E"},{"num":139,"question":"Бүйректің кері айналдыра-ағызу жүйесі қамтамасыз етеді","answers":{"A":"зәрді сұйылту және денеден судың шығарылуын арттыру","B":"қан түзілу процесі","C":"зәрді концентрлеу және денеге суды үнемдеу","D":"қанның ұю процесі","E":"біріншілік зәрден реабсорбцияланатын ақуыздарды ыдыратады"},"correct":"C"},{"num":140,"question":"Бір бүйректе қанша нефрон бар","answers":{"A":"200-300 мың","B":"10 млн","C":"бірнеше мың","D":"бірнеше ондаған","E":"1 миллионнан астам"},"correct":"E"},{"num":141,"question":"Қалыпты жағдайда адамның зәрі қандай реакцияға ие","answers":{"A":"сілтілі","B":"бейтарап","C":"қышқыл","D":"әлсіз қышқыл","E":"әлсіз сілтілі"},"correct":"D"},{"num":142,"question":"Тәуліктік диурез қалыпты жағдайда нешеге тең","answers":{"A":"150-180 литр","B":"15-20 литр","C":"1,0-1,5 литр","D":"3-5 литр","E":"5-6 литр"},"correct":"C"},{"num":143,"question":"Бүйрекішілік қысым қалыпты жағдайда нешеге тең","answers":{"A":"10-15мм.сын.бағ.ст.","B":"70-80 миллиметр сынап бағанасы","C":"50-60 миллиметр сынап бағанасы","D":"30-40 миллиметр сынап бағанасы","E":"110-120 миллиметр сынап бағанасы"},"correct":"B"},{"num":144,"question":"Нефронның проксимальды бөлімінде қандай зат пассивті түрде реабсорбцияланады","answers":{"A":"су","B":"глюкоза","C":"натрий","D":"аминқышқылдары","E":"пішінді қан элементтері"},"correct":"A"},{"num":145,"question":"Біріншілік зәрдің құрамында болмайды","answers":{"A":"қан плазмасы","B":"мочевина","C":"су","D":"аминқышқылдары","E":"ірі ақуыздар мен қан жасушалары"},"correct":"E"},{"num":146,"question":"Соңғы зәрдің құрамына кірмейді","answers":{"A":"қант","B":"креатинин","C":"мочевина","D":"зәр қышқылы","E":"уробилин"},"correct":"A"},{"num":147,"question":"Симпатикалық нервтердің тітіркенуі бүйректің реабсорбциясына қалай әсер етеді","answers":{"A":"ынталандырады","B":"қызметін ауырлатады","C":"әсер етпейді","D":"тежейді","E":"азайтады"},"correct":"D"},{"num":148,"question":"Бүйректегі натрийдің реабсорбциясының механизмі қандай","answers":{"A":"пиноцитоз","B":"АТФ энергиясын шығындайтын транспорт","C":"концентрация градиенті бойынша","D":"осмостық градиент бойынша","E":"жоғарыда айтылғандардың ешқайсысы"},"correct":"E"},{"num":149,"question":"Бүйректік реабсорбция дегеніміз","answers":{"A":"су мен ондағы еріген заттардың қаннан Боуман-Шумлянский капсуласына ауысуы","B":"бүйректе судың және онда еріген заттардың кері сіңуі","C":"сұйықтықтың бүйрек түтікшелерінен бүйрек шумақтарына өтуі","D":"сұйықтықтың бүйрек түтікшелерінен жинақтаушы түтікшелерге өтуі","E":"зәр түзілу процесі"},"correct":"B"},{"num":150,"question":"Шумақшалық капсуладағы ультрафильтраттың гидростатикалық қысымы","answers":{"A":"70 мм. сын. бағ.ст","B":"120 мм.сын. бағ.ст","C":"20 мм.сын. бағ.ст","D":"30 мм.сын. бағ.ст","E":"50мм. сын. бағ.ст"},"correct":"C"},{"num":151,"question":"Дистальды иірімді түтікшелер бүйректің қай бөлігінде орналасқан","answers":{"A":"қыртысты затында","B":"милы затында","C":"бүйрекмаңы клечаткада","D":"бүйрек астаушасында","E":"жинақтаушы түтікшелерде"},"correct":"A"},{"num":152,"question":"Фильтрация кезінде нефронға түскен натрийдің қандай мөлшері Генле ілмегіне сіңеді","answers":{"A":"100%","B":"50%","C":"75-80%","D":"40%","E":"25 % дейін"},"correct":"E"},{"num":153,"question":"Бүйректегі суды реабсорбциялау механизмі қандай","answers":{"A":"фагоцитоз","B":"АТФ энергиясын шығындайтын транспорт","C":"пиноцитоз","D":"концентрация градиенті бойынша","E":"осмостық градиент бойынша"},"correct":"E"},{"num":154,"question":"Шумақша капиллярларындағы қанның гидростатикалық қысымының мөлшері қандай","answers":{"A":"20 мм.сын. бағ.ст","B":"120 мм.сын. бағ.ст","C":"44-47 мм.сын. бағ.ст","D":"70 мм. сын. бағ.ст","E":"90 мм.сын. бағ.ст"},"correct":"C"},{"num":155,"question":"Бүйректің қай бөлімінде фильтрация процесі жүреді","answers":{"A":"бүйрек астаушасында","B":"Генле ілмегінде","C":"бүйрек шумақшаларында","D":"жинақтаушы түтікшелерде","E":"бүйрекмаңы клечаткада"},"correct":"C"},{"num":156,"question":"Фильтрациялық қысым нешеге тең (мм.сын.бағ.)","answers":{"A":"45–50","B":"10–15","C":"20 – 25","D":"50–75","E":"0,5–1,0"},"correct":"C"},{"num":157,"question":"Проксимальды түтікшелерде реабсорбцияланады","answers":{"A":"глюкоза, аминқышқылдары, витаминдер, гормондар","B":"су, хлоридтер, мочевина","C":"су, аминқышқылдары, Na, К","D":"хлоридтер, фосфаттар, глюкоза, Na","E":"мочевина, сульфаттар, глюкоза, К"},"correct":"E"},{"num":158,"question":"Антидиуретикалық гормонның (AДГ) екінші атауы","answers":{"A":"окситоцин","B":"вазопрессин","C":"пролактин","D":"адреналин","E":"ренин"},"correct":"B"},{"num":159,"question":"Қандай гормонның жеткіліксіздігінен қантсыз диабет немесе қантсыз зәр шығару тудындайды","answers":{"A":"окситоцин","B":"тестостерон","C":"вазопрессин","D":"тироксин","E":"дофамин"},"correct":"C"},{"num":160,"question":"СА түйін арқылы берілген жүректің соғу жиілігінің ритмі (имп/мин) тең:","answers":{"A":"60-80","B":"15-20","C":"30-40","D":"90-120","E":"40-50"},"correct":"A"},{"num":161,"question":"Жүрек циклінің бірінші кезеңі сипатталады:","answers":{"A":"жүрекшелер мен қарыншалар систоласы","B":"қарыншалар систоласы,жүрекшелер диастоласы","C":"жүрекшелер систоласы,қарыншалар диастоласы","D":"жүрекшелер мен қарыншалар диастоласы","E":"жалпы пауза"},"correct":"C"},{"num":162,"question":"СА түйін арқылы берілген жүректің соғу жиілігінің ритмі (имп/мин) тең:","answers":{"A":"60-80","B":"15-20","C":"30-40","D":"90-120","E":"40-50"},"correct":"A"},{"num":163,"question":"Қандай тамырлар қан ағымына ең үлкен қарсылық жасайды:","answers":{"A":"артериолалар","B":"капиллярлар","C":"аорта және ірі артериялар","D":"веналар","E":"венулалар"},"correct":"A"},{"num":164,"question":"Кезбе нервтің қозуы тудырады:","answers":{"A":"жүрек соғысы жиілігі және күші өзгермейді","B":"жүрек соғысы жиілігінің төмендеуі және күшінің жоғарылауы","C":"жүрек соғысы жиілігінің және күшінің жоғарылауы","D":"жүрек соғысы жиілігінің төмендеуі және күшінің әлсіреуі","E":"барлық жауап дұрыс"},"correct":"D"},{"num":165,"question":"ЭКГ-да Т тісшесі көрсетеді:","answers":{"A":"қарыншалық қозуды толық қамту","B":"қарыншааралық қалқа бойымен қозудыңөтуі","C":"қарыншалардың негіздері бойынша қозудың өтуі","D":"миокард жасушаларының МП қалпына келуі (реполяризациясы)","E":"жүрекшелер бойымен қозудың өтуі"},"correct":"D"},{"num":166,"question":"Ритм жүргізушісі ӘП-ның ерекшелігі мына фазаның болуы:","answers":{"A":"баяу диастолалық деполяризация","B":"рефрактерлік","C":"латентті (жасырын)","D":"күшті деполяризация","E":"гиперполяризация"},"correct":"A"},{"num":167,"question":"ЭКГ-дағы R-R интервалдары көрсетеді:","answers":{"A":"бір жүрек циклінің уақыты","B":"миокард жасушаларының реполяризациясы","C":"жүрекшеден қарыншаға қозу берілуінің жылдамдығы","D":"қарыншалардың электрлік систоласы","E":"жүрекшелер бойымен қозу өтуінің жылдамдығы"},"correct":"A"},{"num":168,"question":"Сол жақ жүрекшеге қан келеді:","answers":{"A":"аорта арқылы","B":"өкпе веналары арқылы","C":"қуыс веналар арқылы","D":"қақпа венасы арқылы","E":"өкпе сабауы арқылы"},"correct":"A"},{"num":169,"question":"Симпатикалық нервтердің тітіркенуі тудырады:","answers":{"A":"жүрек соғу жиілігінің төмендеуі және күшінің жоғарылауы","B":"жүрек соғу күші мен жиілігінің артуы","C":"жүрек соғу жиілігінің төмендеуі және күшінің әлсіреуі","D":"жүрек соғу жиілігі мен күші өзгермейді","E":"барлық жауап дұрыс"},"correct":"B"},{"num":170,"question":"Қалыпты жағдайда автоматтылықтың (пейсмекер) жетекші түйіні болып табылады:","answers":{"A":"Гисс аяқшалары","B":"Гисс шоғыры","C":"атриовентрикулярлы түйін","D":"синоатриальді түйін","E":"Пуркинье талшықтары"},"correct":"D"},{"num":171,"question":"Жүрек тонусының II негізгі компоненті қамтамасыз етілген:","answers":{"A":"атриовентрикулярлы клапандардың жабылуымен","B":"өкпе артериясы клапандарының ашылуымен","C":"жүрекшелердің жиырылуымен","D":"жарты ай тәрізді клапандардың жабылуымен","E":"жартыай тәрізді қақпақшалардың ашылуымен"},"correct":"D"},{"num":172,"question":"Электрокардиограмма сипаттайды:","answers":{"A":"қозғыштық және өткізгіштік","B":"клапандардың жабылуы","C":"жиырылғыштық және өткізгіштік","D":"жиырылғыштық және тонидтілік","E":"тонустылық және жүрек түрткісі"},"correct":"A"},{"num":173,"question":"Екінші ретті автоматия орталығы орналасқан:","answers":{"A":"синоатриальді түйінде","B":"атриовентрикулярлы түйінде","C":"Пуркинье талшықтарында","D":"Гисс шоғыры","E":"Бахман шоғырында"},"correct":"B"},{"num":174,"question":"Жүрек ритмінің жүргізушісі:","answers":{"A":"атриовентрикулярлы түйін","B":"Гисс шоғыры","C":"синоатриальді түйін","D":"Пуркинье талшықтары","E":"оң жүрекше"},"correct":"C"},{"num":175,"question":"Жүрек бұлшықеті заңға бағынады:","answers":{"A":"аккомодация","B":"күш","C":"оқшауланған өткізу","D":"барлығы немесе ештеңе","E":"конвергенция"},"correct":"D"},{"num":176,"question":"Кезбе нерві қозған кезде жүректің жиырылуы қалай өзгереді:","answers":{"A":"жүректің жұмысы тоқтайды","B":"өзгермейді","C":"күшейеді","D":"бәсеңдейді","E":"фаза өзгереді"},"correct":"E"},{"num":177,"question":"Жүрек қақпашаларның қызметі мыналарды қамтамасыз етеді:","answers":{"A":"жүректің жиырылуына қатысады","B":"қан қысымын жоғарлатады","C":"қан ағымын реттейді","D":"қанның кері ағуын болдырмайды","E":"жүрек соғысы реттейді"},"correct":"D"},{"num":178,"question":"Пульстік қысым мыналар арасындағы айырмашылықты көрсетеді:","answers":{"A":"систолалық және капиллярлық қысым","B":"орташа және диастолалық қысым","C":"систолалық және орташа қысым","D":"систолалық және диастолалық қысым","E":"диастолалық және тіндік қысым"},"correct":"D"},{"num":179,"question":"Ең төмен қан қысымы:","answers":{"A":"артерияларда","B":"венулаларда","C":"артериолаларда","D":"капиллярларда","E":"ірі веналарда"},"correct":"E"},{"num":180,"question":"Қан ағымының ең төменгі сызықтық жылдамдығы:","answers":{"A":"капиллярларда","B":"венулаларда","C":"аортада","D":"веналарда","E":"артерияларда"},"correct":"D"},{"num":181,"question":"Автоматтандыру градиенті:","answers":{"A":"синус түйінінен қашықтығымен автоматизм қабілетінің төмендеуі","B":"жүректің рефрактерлік қабілеті","C":"қозу қабілеті","D":"қозу жылдамдығы","E":"жүрек ұшының автоматизмге қабілеттілігін арттыру"},"correct":"A"},{"num":182,"question":"Систолалық қысым:","answers":{"A":"жарты ай тәрізді клапандардың жабылуы кезіндегі қысым","B":"қолқа мен вена арасындағы қысым айырмашылығы","C":"диастола кезінде қантамырлардағы ең төменгі қысым","D":"қолқа мен капиллярлардағы қысым айырмашылығы","E":"артериялардағы қарыншалық систола кезіндегі максималды қысым"},"correct":"E"},{"num":183,"question":"Ең жоғары қан қысымы:","answers":{"A":"ірі веналарда","B":"қолқада","C":"капиллярларда","D":"артерияларда","E":"тамырларда"},"correct":"B"},{"num":184,"question":"Жүрек соғу жиілігі жоғарылағанда қан қысымы:","answers":{"A":"төмендейді","B":"артады","C":"өзгермейді","D":"фазада өзгереді","E":"күрт төмендейді"},"correct":"B"},{"num":185,"question":"Қан тамыр қозғалыс орталығына мына бөлімдер кіреді:","answers":{"A":"тін және депрессор","B":"пневмотаксикалық және прессорлық","C":"прессор және депрессор","D":"зат алмасу және прессорлық","E":"рефлекс және депрессор"},"correct":"C"},{"num":186,"question":"Систоладан кейін қарыншада қалған қан мөлшері:","answers":{"A":"әрине систолалық көлем","B":"минуттық қан көлемі","C":"әрине диастолалық көлем","D":"резервтік көлем","E":"соққы көлемі"},"correct":"C"},{"num":187,"question":"Жүректің белсенділігіне инотропты әсер-бұл өзгеріс...:","answers":{"A":"қысқарту күштері","B":"миокардтың қозғыштығы","C":"жүрек соғу жиілігі","D":"миокард өткізгіштігі","E":"барлық жауаптар дұрыс"},"correct":"A"},{"num":188,"question":"Жүректің белсенділігіне батмотропты әсер-бұл өзгеріс:","answers":{"A":"қысқарту күштері","B":"жүрек соғу жиілігі","C":"миокард өткізгіштігі","D":"миокардтың қозғыштығы","E":"барлық жауаптар дұрыс"},"correct":"D"},{"num":189,"question":"Көз алмасын басқан кезде жүректің жиырылу жиілігі қалай өзгереді (Данини — Ашнер рефлексі):","answers":{"A":"жиілейді","B":"төмендейді","C":"өзгермейді","D":"аритмиялар","E":"алдымен өзгермейді, кейін жиілейді"},"correct":"B"},{"num":190,"question":"Көрсетілген гуморальды факторлардың қайсы жүрек жұмысын ынталандырады:","answers":{"A":"ацетилхолин","B":"адреналин","C":"калий иондары","D":"эндотелин","E":"барлық жауап дұрыс"},"correct":"B"},{"num":191,"question":"Төменде келтірілген миокардтың қай қасиеті батмотропия, дромотропия, инотропия және хроноропияға қатысты емес:","answers":{"A":"жиырылғыштық","B":"рефрактерлік","C":"өткізгіштік","D":"жүректің жиырылу жиілігі","E":"қозғыштық"},"correct":"B"},{"num":192,"question":"Өткізгіш жүйесінің жасушаларының автоматиясының негізінде қабілеттілік жатыр:","answers":{"A":"реполяризацияға","B":"шапшаң деполяризацияға","C":"кездейсоқ деполяризацияға","D":"іздік потенциалдарға","E":"баяу реполяризацияға"},"correct":"B"},{"num":193,"question":"Синоатриалды түйіннің пейсмекер жасушаларының әрекет потенциалына тән емес:","answers":{"A":"өрлеу дәрежесі төмен (Слабо выраженный овершут)","B":"көтерілу деңгейі төмен (Малая крутизна подъема)","C":"ерте шапшаң реполяризация фазасының болмауы","D":"реполяризация кезеңінде платоның болуы","E":"баяу диастолалық деполяризация"},"correct":"E"},{"num":194,"question":"АҚ мына факторға тәуелді емес:","answers":{"A":"перифериялық қарсыласу","B":"жүрек лақтырысы","C":"жүрек соғысының көлемі","D":"қантамырлардың эластикалығы","E":"қанның осмостық қысымы"},"correct":"E"},{"num":195,"question":"Жүректің атипті талшықтарының функциясы:","answers":{"A":"қозғыштық және өткізгіштік","B":"қоректік","C":"қорғаныштық","D":"жиырылғыштық және өткізгіштік","E":"жиырылғыштық және қозғыштық"},"correct":"A"},{"num":196,"question":"Жүректің қызметтік (жұмысшы) мускулатурасы:","answers":{"A":"эндокард","B":"эпикард","C":"миокард","D":"перикард","E":"плевра"},"correct":"C"},{"num":197,"question":"Жүрек циклінің 3-ші фазасында не болады:","answers":{"A":"қарыншалардың жиырылуы","B":"жалпы пауза","C":"оң жүрекше мен сол қарыншаның жиырылуы","D":"қарыншалардың босаңсуы мен жүрекшелердің жиырылуы","E":"жүрекшелердің жиырылуы"},"correct":"B"},{"num":198,"question":"Жүректің атипті талшықтарының қызметі?","answers":{"A":"қозғыштық және өткізгіштік","B":"жиырылу және өткізгіштік;","C":"қоректік;","D":"жиырылу және қозғыштық","E":"қорғаныштық"},"correct":"A"},{"num":199,"question":"Пуркинье талшықтарындағы қозу жылдамдығы:","answers":{"A":"0,05 м/ сек.","B":"2 – 4 м/сек","C":"0,3 – 0,5 м/сек.","D":"0,02 – 0,04 м/ сек.","E":"0,5 -1,0 м/сек"},"correct":"B"},{"num":200,"question":"Жүрек өткізгіштігінің бұзылуы келесі жағдайларда байқалады:","answers":{"A":"атриовентрикулярлық блокада","B":"тахикардия","C":"экстрасистолалар","D":"синусты аритмия","E":"брадикардия"},"correct":"A"}];
+
+let mode = 'quiz';
+let questions = [];
+let current = 0;
+let score = 0;
+let correctCount = 0;
+let wrongCount = 0;
+let answered = false;
+let timer = null;
+let timeLeft = 20;
+let startTime = 0;
+let mistakes = [];
+let storedMistakes = JSON.parse(localStorage.getItem('phy_mistakes') || '[]');
+let fcFlipped = false;
+let fcKnown = new Set();
+
+function selectMode(m) {
+  mode = m;
+  document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('active'));
+  document.getElementById('mode-' + m).classList.add('active');
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  const count = parseInt(document.getElementById('q-count').value);
+  
+  let pool = ALL_QUESTIONS;
+  if (mode === 'mistakes') {
+    pool = storedMistakes.length > 0 
+      ? ALL_QUESTIONS.filter(q => storedMistakes.includes(q.num))
+      : ALL_QUESTIONS;
+  }
+  
+  questions = shuffle(pool).slice(0, Math.min(count, pool.length));
+  current = 0;
+  score = 0;
+  correctCount = 0;
+  wrongCount = 0;
+  mistakes = [];
+  startTime = Date.now();
+
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  document.getElementById('result-screen').style.display = 'none';
+
+  showQuestion();
+}
+
+function showQuestion() {
+  const q = questions[current];
+  answered = false;
+  fcFlipped = false;
+
+  // Progress
+  const pct = (current / questions.length) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('q-counter').textContent = (current + 1) + ' / ' + questions.length;
+  document.getElementById('q-num-label').textContent = 'СҰРАҚ ' + (current + 1);
+  document.getElementById('q-text').textContent = q.question;
+  document.getElementById('score-display').textContent = score;
+  document.getElementById('btn-next').classList.remove('show');
+  document.getElementById('feedback-bar').className = 'feedback-bar';
+  document.getElementById('feedback-bar').textContent = '';
+
+  if (mode === 'flashcard') {
+    document.getElementById('flashcard-area').style.display = 'block';
+    document.getElementById('answers-area').style.display = 'none';
+    document.getElementById('timer-display').style.display = 'none';
+    
+    const fc = document.getElementById('flashcard');
+    fc.classList.remove('flipped');
+    document.getElementById('fc-front').textContent = q.question;
+    
+    // Build answer text
+    const correctLetter = q.correct;
+    const ansText = correctLetter + ') ' + (q.answers[correctLetter] || '');
+    document.getElementById('fc-back').textContent = '✅ ' + ansText;
+    return;
+  }
+
+  document.getElementById('flashcard-area').style.display = 'none';
+  document.getElementById('answers-area').style.display = 'block';
+  document.getElementById('timer-display').style.display = 'block';
+
+  // Build answers
+  const grid = document.getElementById('answers-grid');
+  grid.innerHTML = '';
+  const letters = Object.keys(q.answers);
+  letters.forEach(letter => {
+    const btn = document.createElement('button');
+    btn.className = 'answer-btn';
+    btn.innerHTML = `<span class="answer-letter">${letter}</span><span>${q.answers[letter]}</span>`;
+    btn.onclick = () => selectAnswer(letter, btn);
+    grid.appendChild(btn);
+  });
+
+  // Timer
+  clearInterval(timer);
+  if (mode === 'quiz') {
+    timeLeft = 20;
+    updateTimer();
+    timer = setInterval(() => {
+      timeLeft--;
+      updateTimer();
+      if (timeLeft <= 0) {
+        clearInterval(timer);
+        if (!answered) autoFail();
+      }
+    }, 1000);
+  } else {
+    document.getElementById('timer-display').textContent = '📚';
+  }
+}
+
+function updateTimer() {
+  const el = document.getElementById('timer-display');
+  el.textContent = '⏱ ' + timeLeft;
+  el.className = timeLeft <= 5 ? 'timer-badge urgent' : 'timer-badge';
+}
+
+function selectAnswer(letter, btn) {
+  if (answered) return;
+  answered = true;
+  clearInterval(timer);
+  const q = questions[current];
+  const correct = q.correct;
+  const allBtns = document.querySelectorAll('.answer-btn');
+
+  if (letter === correct) {
+    btn.classList.add('correct');
+    const pts = mode === 'quiz' ? Math.max(100, timeLeft * 60) : 100;
+    score += pts;
+    correctCount++;
+    showFeedback(true, '🎯 Дұрыс! +' + pts + ' ұпай');
+  } else {
+    btn.classList.add('wrong');
+    wrongCount++;
+    mistakes.push(q.num);
+    // Show correct
+    allBtns.forEach(b => {
+      if (b.querySelector('.answer-letter').textContent === correct) {
+        b.classList.add('reveal-correct');
+      }
+    });
+    showFeedback(false, '❌ Қате! Дұрыс жауап: ' + correct + ') ' + (q.answers[correct] || ''));
+  }
+
+  allBtns.forEach(b => b.disabled = true);
+  document.getElementById('btn-next').classList.add('show');
+  document.getElementById('score-display').textContent = score;
+}
+
+function autoFail() {
+  if (answered) return;
+  answered = true;
+  const q = questions[current];
+  wrongCount++;
+  mistakes.push(q.num);
+  const allBtns = document.querySelectorAll('.answer-btn');
+  allBtns.forEach(b => {
+    b.disabled = true;
+    if (b.querySelector('.answer-letter').textContent === q.correct) {
+      b.classList.add('reveal-correct');
+    }
+  });
+  showFeedback(false, '⏰ Уақыт өтті! Дұрыс: ' + q.correct + ') ' + (q.answers[q.correct] || ''));
+  document.getElementById('btn-next').classList.add('show');
+}
+
+function showFeedback(isCorrect, text) {
+  const fb = document.getElementById('feedback-bar');
+  fb.textContent = text;
+  fb.className = 'feedback-bar show ' + (isCorrect ? 'correct-fb' : 'wrong-fb');
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= questions.length) {
+    showResults();
+  } else {
+    showQuestion();
+  }
+}
+
+function flipCard() {
+  fcFlipped = !fcFlipped;
+  document.getElementById('flashcard').classList.toggle('flipped', fcFlipped);
+}
+
+function fcNav(result) {
+  if (result === 'known') fcKnown.add(questions[current].num);
+  current++;
+  if (current >= questions.length) {
+    showResults();
+  } else {
+    showQuestion();
+  }
+}
+
+function showResults() {
+  clearInterval(timer);
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+
+  const total = questions.length;
+  const pct = Math.round((correctCount / total) * 100);
+  const elapsed = Math.round((Date.now() - startTime) / 1000);
+
+  // Save mistakes
+  if (mistakes.length > 0) {
+    const unique = [...new Set([...storedMistakes, ...mistakes])];
+    localStorage.setItem('phy_mistakes', JSON.stringify(unique));
+    storedMistakes = unique;
+  }
+
+  let emoji, title;
+  if (pct >= 90) { emoji = '🏆'; title = 'Керемет нәтиже!'; }
+  else if (pct >= 75) { emoji = '🎉'; title = 'Жақсы!'; }
+  else if (pct >= 60) { emoji = '👍'; title = 'Нашар емес'; }
+  else if (pct >= 40) { emoji = '📖'; title = 'Қайта оқу керек'; }
+  else { emoji = '💪'; title = 'Тырысып көр!'; }
+
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-score').textContent = pct + '%';
+  document.getElementById('result-subtitle').textContent = correctCount + ' дұрыс / ' + total + ' сұрақтан';
+  document.getElementById('stat-correct').textContent = correctCount;
+  document.getElementById('stat-wrong').textContent = wrongCount;
+  document.getElementById('stat-time').textContent = elapsed + 'с';
+  document.getElementById('mistakes-section').style.display = 'none';
+}
+
+function reviewMistakes() {
+  const ms = document.getElementById('mistakes-section');
+  ms.style.display = 'block';
+  const list = document.getElementById('mistakes-list');
+  list.innerHTML = '';
+  
+  const myMistakes = questions.filter(q => mistakes.includes(q.num));
+  if (myMistakes.length === 0) {
+    list.innerHTML = '<p style="color:var(--muted)">Қате жоқ! 🎉</p>';
+    return;
+  }
+  
+  myMistakes.forEach(q => {
+    const div = document.createElement('div');
+    div.className = 'mistake-item';
+    const correctText = q.answers[q.correct] || '';
+    div.innerHTML = `
+      <div class="mistake-q">Сұрақ ${q.num}</div>
+      <div class="mistake-text">${q.question}</div>
+      <div class="mistake-correct">✅ Дұрыс жауап: ${q.correct}) ${correctText}</div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function restartQuiz() {
+  startQuiz();
+}
+
+function goHome() {
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('start-screen').style.display = 'flex';
+}
+</script>
+</body>
+</html>
